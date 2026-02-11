@@ -10,11 +10,18 @@ fn main() {
     // all the functions for one file
     if (args.len() == 2) {
         let arg = &args[1];
-        let error_msg = format!("Can't check existence of file {arg}");
-        assert!(fs::exists(&arg).expect(&error_msg));
-        dbg!("here");
-        no_command(&args[1]);
-        return;
+        // let error_msg = format!("Can't check existence of file {arg}");
+        match fs::exists(&arg) {
+            Ok(true) => {
+                no_command(&args[1]);
+                return;
+            }
+            Ok(false) => {}
+            Err(e) => {
+                println!("Error: {}", e);
+                return;
+            }
+        }
     }
     let mut last_index_looped = 0;
     for i in 0..args.len() {
@@ -24,7 +31,10 @@ fn main() {
         } else {
             last_index_looped = i;
             match arg.as_str() {
-                "-h" | "--help" => display_help(),
+                "-h" | "--help" => {
+                    display_help();
+                    break;
+                }
                 "-c" | "--count" => {
                     count_bytes(&args, i);
                     break;
@@ -45,7 +55,9 @@ fn main() {
             }
         }
     }
-    print!("{}", &args[&last_index_looped + 1]);
+    if (args.len() > last_index_looped + 1) {
+        print!("{}", &args[&last_index_looped + 1]);
+    }
 }
 
 // Argument Functions
