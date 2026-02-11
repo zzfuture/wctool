@@ -1,0 +1,56 @@
+use std::env;
+use std::fs::File;
+use std::io::Read;
+
+fn main() {
+    // Captures all command-line arguments
+    let args: Vec<String> = env::args().collect();
+
+    for i in 0..args.len() {
+        if (i == 0) {
+            // Nothing ftm
+        } else {
+            match args[i].as_str() {
+                "-h" | "--help" => display_help(),
+                "-c" | "--count" => {
+                    count_bytes(&args, i);
+                    break;
+                }
+                _ => println!("{} is not a recognized argument", args[i]),
+            }
+        }
+    }
+}
+
+// Argument Functions
+
+// -h --help
+fn display_help() {
+    println!("HelpCommand")
+}
+// -c --count
+// path
+fn count_bytes(args: &Vec<String>, arg_position: usize) {
+    let arg = &args[arg_position];
+    if (args.len() <= arg_position - 1) {
+        println!("{} theres not path argument\ne.i: {} ./text.txt", arg, arg)
+    } else if (args.len() > arg_position + 2) {
+        println!("{} > {}", args.len(), arg_position + 1);
+        println!("{} only takes one argument", arg)
+    } else {
+        let path = &args[arg_position + 1];
+        let file_text = read_file(&path.as_str());
+        assert_eq!(!file_text.is_empty(), true);
+        let bytes = file_text.as_bytes();
+        println!("{} {}", bytes.len(), &path);
+    }
+}
+
+// Utilities
+fn read_file(path: &str) -> String {
+    let mut data = String::new();
+    let mut f = File::open(path).expect("Should be able to open `/etc/hosts`");
+    f.read_to_string(&mut data)
+        .expect("Should be able to read to string");
+    return data;
+}
