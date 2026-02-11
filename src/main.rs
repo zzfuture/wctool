@@ -16,6 +16,10 @@ fn main() {
                     count_bytes(&args, i);
                     break;
                 }
+                "-l" | "--lines" => {
+                    count_lines(&args, i);
+                    break;
+                }
                 _ => println!("{} is not a recognized argument", args[i]),
             }
         }
@@ -26,7 +30,16 @@ fn main() {
 
 // -h --help
 fn display_help() {
-    println!("HelpCommand")
+    let text = "
+        Super simple cli program that mimics a wc tool from unix systems.
+
+        Options:
+          -h, --help       output information about builtin commands
+          -c, --count      output number of bytes from a text file
+          -l, --lines      output number of lines from a text file
+
+          e.i -command arg1";
+    println!("{}", text);
 }
 // -c --count
 // path
@@ -40,9 +53,22 @@ fn count_bytes(args: &Vec<String>, arg_position: usize) {
     } else {
         let path = &args[arg_position + 1];
         let file_text = read_file(&path.as_str());
-        assert_eq!(!file_text.is_empty(), true);
         let bytes = file_text.as_bytes();
         println!("{} {}", bytes.len(), &path);
+    }
+}
+
+fn count_lines(args: &Vec<String>, arg_position: usize) {
+    let arg = &args[arg_position];
+    if (args.len() <= arg_position - 1) {
+        println!("{} theres not path argument\ne.i: {} ./text.txt", arg, arg)
+    } else if (args.len() > arg_position + 2) {
+        println!("{} > {}", args.len(), arg_position + 1);
+        println!("{} only takes one argument", arg)
+    } else {
+        let path = &args[arg_position + 1];
+        let file_text = read_file(&path.as_str());
+        println!("{} {}", file_text.lines().count(), &path)
     }
 }
 
