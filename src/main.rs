@@ -1,16 +1,29 @@
 use std::env;
+use std::fs;
 use std::fs::File;
 use std::io::Read;
 
 fn main() {
     // Captures all command-line arguments
     let args: Vec<String> = env::args().collect();
-
+    // Try to check if we can perform
+    // all the functions for one file
+    if (args.len() == 2) {
+        let arg = &args[1];
+        let error_msg = format!("Can't check existence of file {arg}");
+        assert!(fs::exists(&arg).expect(&error_msg));
+        dbg!("here");
+        no_command(&args[1]);
+        return;
+    }
+    let mut last_index_looped = 0;
     for i in 0..args.len() {
+        let arg = &args[i];
         if (i == 0) {
             // Nothing ftm
         } else {
-            match args[i].as_str() {
+            last_index_looped = i;
+            match arg.as_str() {
                 "-h" | "--help" => display_help(),
                 "-c" | "--count" => {
                     count_bytes(&args, i);
@@ -32,6 +45,7 @@ fn main() {
             }
         }
     }
+    print!("{}", &args[&last_index_looped + 1]);
 }
 
 // Argument Functions
@@ -63,7 +77,7 @@ fn count_bytes(args: &Vec<String>, arg_position: usize) {
         let path = &args[arg_position + 1];
         let file_text = read_file(&path.as_str());
         let bytes = file_text.as_bytes();
-        println!("{} {}", bytes.len(), &path);
+        print!("{} ", bytes.len());
     }
 }
 // -l --lines
@@ -78,7 +92,7 @@ fn count_lines(args: &Vec<String>, arg_position: usize) {
     } else {
         let path = &args[arg_position + 1];
         let file_text = read_file(&path.as_str());
-        println!("{} {}", file_text.lines().count(), &path)
+        print!("{} ", file_text.lines().count())
     }
 }
 
@@ -94,7 +108,7 @@ fn count_words(args: &Vec<String>, arg_position: usize) {
     } else {
         let path = &args[arg_position + 1];
         let file_text = read_file(&path.as_str());
-        println!("{} {}", file_text.split_ascii_whitespace().count(), &path)
+        print!("{} ", file_text.split_ascii_whitespace().count())
     }
 }
 
@@ -110,8 +124,17 @@ fn count_chars(args: &Vec<String>, arg_position: usize) {
     } else {
         let path = &args[arg_position + 1];
         let file_text = read_file(&path.as_str());
-        println!("{} {}", file_text.chars().count(), &path)
+        print!("{} ", file_text.chars().count())
     }
+}
+// path
+fn no_command(path: &String) {
+    let fake_arg = "fake_arg".to_string();
+    let fake_args: Vec<String> = vec![fake_arg.to_owned(), fake_arg.to_owned(), path.to_owned()];
+    count_lines(&fake_args, 1);
+    count_words(&fake_args, 1);
+    count_bytes(&fake_args, 1);
+    print!("{}", path);
 }
 // Utilities
 fn read_file(path: &str) -> String {
