@@ -1,1 +1,5 @@
 /target
+/.zed
+/.idea
+/.vs
+/.vscode
