@@ -2,20 +2,24 @@ use std::env;
 use std::fs;
 use std::fs::File;
 use std::io;
-use std::io::Read;
+use std::io::IsTerminal;
+use std::io::{BufRead, Read};
 
 fn main() {
     // Stdin Text Capture
-    // CHECK THIS, FOR WHATEVER REASON IT IS BEHAVING LIKE A CONSOLE.READLINE() OF .NET
-    // let mut buffer = String::new();
-    // let stdin_input = io::stdin().read_to_string(&mut buffer);
+    let mut buffer = String::new();
+    let stdin = io::stdin();
+    if !stdin.is_terminal() {
+        stdin.is_terminal();
+        io::stdin().read_to_string(&mut buffer).unwrap();
+    }
 
     // Captures all command-line arguments
-    let mut args: Vec<String> = env::args().collect();
+    let args: Vec<String> = env::args().collect();
 
     let args_number: usize = args.iter().count();
 
-    // THERE'LL ALWAYS BEEN AN ARGUMENT, THE EXECUTABLE PATH
+    // THERE'LL ALWAYS BE AN ARGUMENT, THE EXECUTABLE PATH
     match args_number {
         1 => return,
         2 => {
@@ -30,6 +34,18 @@ fn main() {
             match command.as_str() {
                 "-h" | "--help" => {
                     display_help();
+                }
+                "-c" | "--count" => {
+                    count_bytes(&buffer);
+                }
+                "-l" | "--lines" => {
+                    count_lines(&buffer);
+                }
+                "-w" | "--words" => {
+                    count_words(&buffer);
+                }
+                "-m" | "--mchars" => {
+                    count_chars(&buffer);
                 }
                 _ => {
                     // Check if its a file path
