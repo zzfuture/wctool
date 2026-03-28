@@ -88,7 +88,7 @@ fn main() {
                 }
             }
         }
-        _ => println!("Too many arguments, see -help command"),
+        _ => print!("Too many arguments, see -help command"),
     }
 }
 
